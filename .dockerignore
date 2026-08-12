@@ -1,0 +1,11 @@
+node_modules
+dist
+logs
+.git
+.github
+terraform
+*.md
+.env
+.env.*
+!.env.example
+service-account*.json

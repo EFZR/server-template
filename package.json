@@ -1,0 +1,52 @@
+{
+  "name": "server-template",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "description": "Opinionated TypeScript/Express + Firestore server template: SmartRouter + OpenAPI/Swagger, typed errors, x-api-key auth, cookies, email, rate limiting, Winston/Morgan logging, Terraform + GitHub Actions to Cloud Run.",
+  "author": "Emerson Fernando Zapata Rivas",
+  "license": "ISC",
+  "scripts": {
+    "dev": "tsx --watch ./src/index.ts",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "start": "node dist/index.js",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "hash-key": "tsx scripts/hash-api-key.ts"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^7.3.4",
+    "@google-cloud/logging-winston": "^6.0.2",
+    "colors": "^1.4.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.0",
+    "express-async-errors": "^3.1.1",
+    "express-async-handler": "^1.2.0",
+    "firebase-admin": "^14.2.0",
+    "helmet": "^8.3.0",
+    "morgan": "^1.10.1",
+    "nodemailer": "^9.0.3",
+    "swagger-ui-express": "^5.0.1",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "yaml": "^2.8.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.31.0",
+    "@types/cookie-parser": "^1.4.9",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^24.0.15",
+    "@types/nodemailer": "^7.0.12",
+    "@types/swagger-ui-express": "^4.1.8",
+    "eslint": "^9.31.0",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.38.0"
+  }
+}

@@ -1,0 +1,58 @@
+name: Deploy to Cloud Run (prod)
+
+# Despliega a producción en cada push a main, vía Workload Identity Federation
+# (OIDC, sin llaves de SA).
+#
+# TODO antes de usar: reemplaza los placeholders (PROJECT_ID, IMAGE,
+# workload_identity_provider, service_account) por los de tu proyecto de prod.
+
+# Disparo SOLO manual (workflow_dispatch): este es un template, no debe
+# desplegar solo. Cuando conectes tu proyecto GCP y completes los placeholders,
+# cámbialo a:  on: { push: { branches: [main] } }
+on:
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: YOUR_PROD_PROJECT_ID
+  REGION: us-central1
+  SERVICE: server-template
+  IMAGE: us-central1-docker.pkg.dev/YOUR_PROD_PROJECT_ID/server-template/server-template
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Autenticar a GCP (Workload Identity Federation)
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: YOUR_PROD_PROJECT_ID
+          workload_identity_provider: projects/YOUR_PROD_PROJECT_NUMBER/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@YOUR_PROD_PROJECT_ID.iam.gserviceaccount.com
+
+      - name: Configurar gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Login de Docker contra Artifact Registry
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+      - name: Build y push de la imagen (tag = commit SHA)
+        run: |
+          docker build -t "$IMAGE:${{ github.sha }}" -f Dockerfile .
+          docker push "$IMAGE:${{ github.sha }}"
+
+      - name: Deploy a Cloud Run (solo cambia la imagen)
+        run: |
+          gcloud run services update "$SERVICE" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --image="$IMAGE:${{ github.sha }}" \
+            --quiet
